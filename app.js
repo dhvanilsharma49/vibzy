@@ -16,6 +16,7 @@ let view = 'home'; // 'home' | 'search' | 'library' | 'favs' | playlist id
 let queue = [], index = -1;
 let shuffle = false, repeat = false;
 let movedOnItsOwn = false; // the queue advanced without a tap
+let typingTimer, latestSearch = 0;
 let player, ready = false, pending = null;
 
 const isFav = (song) => favs.some((s) => s.id === song.id);
@@ -187,13 +188,31 @@ async function search(text) {
   }
   render();
   $('status').textContent = 'Searching…';
+  const ticket = ++latestSearch;
   try {
-    results = await findSongs(text);
+    const songs = await findSongs(text);
+    if (ticket !== latestSearch) return; // you have typed something newer since
+    results = songs;
     render();
-    $('status').textContent = results.length ? '' : 'No songs found.';
+    if (view === 'search') $('status').textContent = results.length ? '' : 'No songs found.';
   } catch (err) {
-    $('status').textContent = 'Search failed: ' + err.message;
+    if (ticket === latestSearch && view === 'search') $('status').textContent = 'Search failed: ' + err.message;
   }
+}
+
+// Search as you type, after a short pause so each letter does not send a request.
+// Links wait for Enter, because searching one starts playing it.
+function searchAsYouType() {
+  clearTimeout(typingTimer);
+  latestSearch++; // anything still loading is now out of date
+  const text = $('query').value.trim();
+  if (text.length < 2 || videoId(text)) {
+    results = [];
+    $('status').textContent = '';
+    render();
+    return;
+  }
+  typingTimer = setTimeout(() => search(text), 350);
 }
 
 // server.py searches when it is serving the page; anywhere else (GitHub Pages) the
@@ -282,7 +301,8 @@ setInterval(() => {
   $('miniBar').style.width = total ? `${(now / total) * 100}%` : '0';
 }, 500);
 
-$('searchForm').onsubmit = (e) => { e.preventDefault(); const q = $('query').value.trim(); if (q) { $('query').blur(); search(q); } };
+$('query').oninput = searchAsYouType;
+$('searchForm').onsubmit = (e) => { e.preventDefault(); clearTimeout(typingTimer); const q = $('query').value.trim(); if (q) { $('query').blur(); search(q); } };
 document.querySelectorAll('[data-view]').forEach((b) => { b.onclick = () => show(b.dataset.view); });
 document.querySelectorAll('[data-act="play"]').forEach((b) => { b.onclick = () => {
   if (!ready || index < 0) return;
