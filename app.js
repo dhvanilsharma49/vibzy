@@ -196,41 +196,20 @@ async function search(text) {
   }
 }
 
-// server.py does the searching. It is normally the server showing this page; the second
-// address covers a plain file server on 8765 with server.py running beside it on 8766.
+// server.py searches when it is serving the page; anywhere else (GitHub Pages) the
+// Cloudflare Worker does. The second address covers a plain file server on 8765.
+const SEARCH_SERVERS = ['', 'https://vibzy-search.dhvanilsharma49-18b.workers.dev', 'http://127.0.0.1:8766'];
+
 async function findSongs(text) {
   const path = '/search?q=' + encodeURIComponent(text);
-  for (const base of ['', 'http://127.0.0.1:8766']) {
+  for (const base of SEARCH_SERVERS) {
     const res = await fetch(base + path).catch(() => null);
     if (!res?.headers.get('content-type')?.includes('json')) continue;
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
     return data.songs;
   }
-  return findWithKey(text); // no server, e.g. on GitHub Pages
-}
-
-// Official YouTube search. The key is typed once and stays in this browser only.
-async function findWithKey(text) {
-  const key = localStorage.getItem('apiKey') || prompt('Paste your YouTube Data API key to search')?.trim();
-  if (!key) throw new Error('searching here needs a YouTube API key.');
-  const params = new URLSearchParams({
-    part: 'snippet', type: 'video', videoCategoryId: '10', videoEmbeddable: 'true', maxResults: '25', q: text, key,
-  });
-  const res = await fetch('https://www.googleapis.com/youtube/v3/search?' + params);
-  const data = await res.json();
-  if (!res.ok) {
-    localStorage.removeItem('apiKey'); // ask again next time, in case it was mistyped
-    throw new Error(data.error?.message ?? res.statusText);
-  }
-  localStorage.setItem('apiKey', key);
-  const decode = (t) => new DOMParser().parseFromString(t, 'text/html').documentElement.textContent;
-  return data.items.map((v) => ({
-    id: v.id.videoId,
-    title: decode(v.snippet.title),
-    artist: decode(v.snippet.channelTitle),
-    thumb: v.snippet.thumbnails.medium.url,
-  }));
+  throw new Error('the search server is not answering. Try again in a minute.');
 }
 
 function playAt(i, auto = false) {
