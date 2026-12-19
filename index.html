@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121212">
+  <title>Vibzy</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Vibzy">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <main>
+      <h1 id="title"></h1>
+      <form id="searchForm"><input id="query" type="search" placeholder="What do you want to listen to?" autocomplete="off"></form>
+      <p id="status"></p>
+      <div id="content"></div>
+    </main>
+
+    <div id="mini" hidden>
+      <button id="openPlayer"><img id="miniImg" alt=""><span><b id="miniTitle"></b><small id="miniArtist"></small></span></button>
+      <button class="icon" data-act="fav" title="Favourite"></button>
+      <button class="icon" data-act="play" title="Play / pause"></button>
+      <i id="miniBar"></i>
+    </div>
+
+    <nav>
+      <button data-view="home"><svg viewBox="0 0 24 24"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z"/></svg>Home</button>
+      <button data-view="search"><svg viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 1 0 4.6 13.4l4.8 4.8 1.6-1.6-4.8-4.8A7.5 7.5 0 0 0 10.5 3zm0 2.3a5.2 5.2 0 1 1 0 10.4 5.2 5.2 0 0 1 0-10.4z"/></svg>Search</button>
+      <button data-view="library"><svg viewBox="0 0 24 24"><path d="M3 3h2.5v18H3zm5 0h2.5v18H8zm5 .6 2.3-.8 6 17.4-2.3.8z"/></svg>Your Library</button>
+    </nav>
+
+    <section id="sheet" hidden>
+      <header><button class="icon" id="closePlayer" title="Close">⌄</button><span>Now playing</span><button class="icon" id="addCurrent" title="Add to playlist">＋</button></header>
+      <img id="art" alt="">
+      <div class="meta"><div><b id="nowTitle"></b><small id="nowArtist"></small></div><button class="icon big" data-act="fav" title="Favourite"></button></div>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+      <div class="times"><span id="elapsed">0:00</span><span id="total">0:00</span></div>
+      <div class="controls">
+        <button class="icon" id="shuffle" title="Shuffle">⇄</button>
+        <button class="icon big" id="prev" title="Previous"></button>
+        <button id="playBig" data-act="play" title="Play / pause"></button>
+        <button class="icon big" id="next" title="Next"></button>
+        <button class="icon" id="repeat" title="Repeat">↻</button>
+      </div>
+      <a id="onYouTube" class="pill" target="_blank" rel="noopener" hidden>This one only plays on YouTube. Open it ↗</a>
+      <label>🔊 <input id="volume" type="range" min="0" max="100" value="80"></label>
+    </section>
+
+    <dialog id="addDialog">
+      <h3>Add to playlist</h3>
+      <div id="choices"></div>
+      <form method="dialog"><button>Cancel</button></form>
+    </dialog>
+  </div>
+
+  <!-- Audio only: the YouTube player still does the playing, out of sight. -->
+  <div id="hiddenPlayer" aria-hidden="true"><div id="player"></div></div>
+
+  <script src="app.js"></script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
